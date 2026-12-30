@@ -436,13 +436,11 @@ protocol MyProtocol {
    }
 
    record Transaction {
-      @logicalType("timestamp-micros")
-      long _timestamp;
+      @logicalType("timestamp-micros") long _timestamp;
    }
 
    record Event {
-      @logicalType("timestamp-micros")
-      long _timestamp;
+      @logicalType("timestamp-micros") long _timestamp;
    }
 
 }
@@ -517,11 +515,11 @@ protocol MyProtocol {
    record Company {
       string name;
       org.acme.hr.base.Address headquarters;
-      map<string> companyProperties;
-      map<org.acme.hr.Employee> employeeDirectory;
-      map<org.acme.hr.base.TShirtSizeType> employeeTShirtSizes;
-      map<concerto.Concept> employeeProfiles;
-      map<string> employeeSocialSecurityNumbers;
+      union { null, map<string> } companyProperties;
+      union { null, map<org.acme.hr.Employee> } employeeDirectory;
+      union { null, map<org.acme.hr.base.TShirtSizeType> } employeeTShirtSizes;
+      union { null, map<concerto.Concept> } employeeProfiles;
+      union { null, map<string> } employeeSocialSecurityNumbers;
    }
 
    enum Department {
@@ -555,8 +553,7 @@ protocol MyProtocol {
       org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
-      @logicalType("timestamp-micros")
-      long dob;
+      @logicalType("timestamp-micros") long dob;
       map<string> nextOfKin;
    }
 
@@ -576,8 +573,7 @@ protocol MyProtocol {
       org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
-      @logicalType("timestamp-micros")
-      long dob;
+      @logicalType("timestamp-micros") long dob;
       map<string> nextOfKin;
    }
 
@@ -591,8 +587,7 @@ protocol MyProtocol {
       org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
-      @logicalType("timestamp-micros")
-      long dob;
+      @logicalType("timestamp-micros") long dob;
       map<string> nextOfKin;
    }
 
@@ -613,27 +608,23 @@ protocol MyProtocol {
       org.acme.hr.base.Address homeAddress;
       string ssn;
       double height;
-      @logicalType("timestamp-micros")
-      long dob;
+      @logicalType("timestamp-micros") long dob;
       map<string> nextOfKin;
    }
 
    record CompanyEvent {
-      @logicalType("timestamp-micros")
-      long _timestamp;
+      @logicalType("timestamp-micros") long _timestamp;
    }
 
    record Onboarded {
       string employee;
-      @logicalType("timestamp-micros")
-      long _timestamp;
+      @logicalType("timestamp-micros") long _timestamp;
    }
 
    record ChangeOfAddress {
       string Person;
       org.acme.hr.base.Address newAddress;
-      @logicalType("timestamp-micros")
-      long _timestamp;
+      @logicalType("timestamp-micros") long _timestamp;
    }
 
 }

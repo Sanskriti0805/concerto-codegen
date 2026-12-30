@@ -56,6 +56,60 @@ describe('Avro', function () {
             file.should.match(/protocol FancyProtocol/);
         });
 
+        it('should mark DateTime values as timestamps inside unions, arrays and maps', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace test@1.0.0
+scalar Moment extends DateTime
+map Visits {
+    o String
+    o DateTime
+}
+map Moments {
+    o String
+    o Moment
+}
+concept Meeting {
+    o DateTime start
+    o DateTime end optional
+    o DateTime[] reminders
+    o DateTime[] changes optional
+    o Moment created
+    o Visits visits
+    o Moments moments
+}`);
+            const visitor = new AvroVisitor();
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(visitor, { fileWriter });
+            const file = fileWriter.getFilesInMemory().get('test@1.0.0.avdl');
+            const timestamp = '@logicalType("timestamp-micros") long';
+            file.should.contain(`      ${timestamp} start;`);
+            file.should.contain(`      union { null, ${timestamp} } end;`);
+            file.should.contain(`      array<${timestamp}> reminders;`);
+            file.should.contain(`      union { null, array<${timestamp}> } changes;`);
+            file.should.contain(`      ${timestamp} created;`);
+            file.should.contain(`      map<${timestamp}> visits;`);
+            file.should.contain(`      map<${timestamp}> moments;`);
+        });
+
+        it('should make optional map fields nullable', () => {
+            const modelManager = new ModelManager();
+            modelManager.addCTOModel(`namespace test@1.0.0
+map Labels {
+    o String
+    o String
+}
+concept Item {
+    o Labels labels
+    o Labels extraLabels optional
+}`);
+            const visitor = new AvroVisitor();
+            const fileWriter = new InMemoryWriter();
+            modelManager.accept(visitor, { fileWriter });
+            const file = fileWriter.getFilesInMemory().get('test@1.0.0.avdl');
+            file.should.contain('      map<string> labels;');
+            file.should.contain('      union { null, map<string> } extraLabels;');
+        });
+
         it('should drop the version from the namespace', () => {
             const modelManager = new ModelManager();
             modelManager.addCTOModel( MODEL_SIMPLE );
